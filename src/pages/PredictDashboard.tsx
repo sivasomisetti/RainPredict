@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { 
-  CloudRain, Thermometer, Droplets, Wind, MapPin, Calendar, 
-  Loader2, CheckCircle, AlertCircle, Info
+  Thermometer, Droplets, Wind, MapPin, Calendar, 
+  Loader2, CheckCircle, AlertCircle, Info, Activity, ChevronRight
 } from "lucide-react";
 import { Layout } from "@/components/layout/Layout";
 import { Button } from "@/components/ui/button";
@@ -13,9 +13,9 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { useToast } from "@/hooks/use-toast";
 
 const models = [
-  { id: "lstm", name: "LSTM", description: "Best for long-term patterns" },
-  { id: "gru", name: "GRU", description: "Faster, fewer parameters" },
-  { id: "rnn", name: "RNN", description: "Sequential processing" },
+  { id: "lstm", name: "LSTM", accuracy: "94.2%" },
+  { id: "gru", name: "GRU", accuracy: "93.8%" },
+  { id: "rnn", name: "RNN", accuracy: "91.5%" },
 ];
 
 const locations = [
@@ -44,11 +44,10 @@ const PredictDashboard = () => {
   };
 
   const handlePredict = async () => {
-    // Validate inputs
     if (!formData.temperature || !formData.humidity || !formData.windSpeed) {
       toast({
         title: "Missing Input",
-        description: "Please fill in all required meteorological parameters.",
+        description: "Please fill in all required parameters (Temperature, Humidity, Wind Speed).",
         variant: "destructive",
       });
       return;
@@ -56,10 +55,9 @@ const PredictDashboard = () => {
 
     setIsLoading(true);
     
-    // Simulate prediction (in real app, this would call your backend)
-    await new Promise(resolve => setTimeout(resolve, 2000));
+    // Simulate prediction
+    await new Promise(resolve => setTimeout(resolve, 1500));
     
-    // Generate mock prediction based on inputs
     const temp = parseFloat(formData.temperature);
     const humidity = parseFloat(formData.humidity);
     const mockPrediction = Math.max(0, (humidity * 0.3) + (100 - temp) * 0.2 + Math.random() * 20);
@@ -69,54 +67,68 @@ const PredictDashboard = () => {
     
     toast({
       title: "Prediction Complete",
-      description: `${models.find(m => m.id === selectedModel)?.name} model has generated the forecast.`,
+      description: `${models.find(m => m.id === selectedModel)?.name} model forecast generated.`,
     });
+  };
+
+  const getRainfallCategory = (mm: number) => {
+    if (mm < 10) return { label: "Light", color: "text-accent" };
+    if (mm < 30) return { label: "Moderate", color: "text-primary" };
+    return { label: "Heavy", color: "text-destructive" };
   };
 
   return (
     <Layout>
-      <div className="container mx-auto px-4 lg:px-8 py-12">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="text-center mb-12"
-        >
-          <h1 className="font-display text-4xl font-bold mb-4">
-            Rainfall Prediction Dashboard
-          </h1>
-          <p className="text-muted-foreground max-w-2xl mx-auto">
-            Enter meteorological parameters to get AI-powered rainfall predictions
-          </p>
-        </motion.div>
+      <div className="container mx-auto px-4 lg:px-8 py-8">
+        {/* Header */}
+        <div className="mb-8">
+          <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
+            <span>Home</span>
+            <ChevronRight className="h-4 w-4" />
+            <span className="text-foreground">Prediction Dashboard</span>
+          </div>
+          <h1 className="text-3xl font-semibold">Rainfall Prediction</h1>
+        </div>
 
         <div className="grid lg:grid-cols-3 gap-8">
           {/* Input Form */}
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.1 }}
-            className="lg:col-span-2"
-          >
-            <div className="glass-card p-8">
-              <h2 className="font-display text-xl font-semibold mb-6 flex items-center gap-2">
-                <CloudRain className="h-5 w-5 text-primary" />
-                Input Parameters
+          <div className="lg:col-span-2 space-y-6">
+            {/* Model Selection */}
+            <div className="tech-card p-6">
+              <h2 className="text-sm font-medium uppercase tracking-wider text-muted-foreground mb-4">
+                Select Model
+              </h2>
+              <div className="grid grid-cols-3 gap-3">
+                {models.map((model) => (
+                  <button
+                    key={model.id}
+                    onClick={() => setSelectedModel(model.id)}
+                    className={`p-4 rounded-lg border text-left transition-all ${
+                      selectedModel === model.id
+                        ? "border-primary bg-primary/5"
+                        : "border-border hover:border-primary/50"
+                    }`}
+                  >
+                    <div className="font-semibold">{model.name}</div>
+                    <div className="text-sm text-muted-foreground mono">{model.accuracy}</div>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Parameters */}
+            <div className="tech-card p-6">
+              <h2 className="text-sm font-medium uppercase tracking-wider text-muted-foreground mb-4">
+                Meteorological Parameters
               </h2>
 
-              <div className="grid md:grid-cols-2 gap-6">
+              <div className="grid md:grid-cols-2 gap-5">
                 {/* Temperature */}
                 <div className="space-y-2">
-                  <Label className="flex items-center gap-2">
+                  <Label className="flex items-center gap-2 text-sm">
                     <Thermometer className="h-4 w-4 text-primary" />
                     Temperature (°C)
-                    <Tooltip>
-                      <TooltipTrigger>
-                        <Info className="h-3 w-3 text-muted-foreground" />
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        <p>Average air temperature in Celsius</p>
-                      </TooltipContent>
-                    </Tooltip>
+                    <span className="text-destructive">*</span>
                   </Label>
                   <Input
                     type="number"
@@ -129,17 +141,10 @@ const PredictDashboard = () => {
 
                 {/* Humidity */}
                 <div className="space-y-2">
-                  <Label className="flex items-center gap-2">
+                  <Label className="flex items-center gap-2 text-sm">
                     <Droplets className="h-4 w-4 text-primary" />
                     Humidity (%)
-                    <Tooltip>
-                      <TooltipTrigger>
-                        <Info className="h-3 w-3 text-muted-foreground" />
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        <p>Relative humidity percentage</p>
-                      </TooltipContent>
-                    </Tooltip>
+                    <span className="text-destructive">*</span>
                   </Label>
                   <Input
                     type="number"
@@ -152,9 +157,10 @@ const PredictDashboard = () => {
 
                 {/* Wind Speed */}
                 <div className="space-y-2">
-                  <Label className="flex items-center gap-2">
+                  <Label className="flex items-center gap-2 text-sm">
                     <Wind className="h-4 w-4 text-primary" />
                     Wind Speed (km/h)
+                    <span className="text-destructive">*</span>
                   </Label>
                   <Input
                     type="number"
@@ -167,9 +173,7 @@ const PredictDashboard = () => {
 
                 {/* Pressure */}
                 <div className="space-y-2">
-                  <Label className="flex items-center gap-2">
-                    Pressure (hPa)
-                  </Label>
+                  <Label className="text-sm">Pressure (hPa)</Label>
                   <Input
                     type="number"
                     placeholder="e.g., 1013"
@@ -181,7 +185,7 @@ const PredictDashboard = () => {
 
                 {/* Cloud Cover */}
                 <div className="space-y-2">
-                  <Label>Cloud Cover (%)</Label>
+                  <Label className="text-sm">Cloud Cover (%)</Label>
                   <Input
                     type="number"
                     placeholder="e.g., 60"
@@ -193,7 +197,7 @@ const PredictDashboard = () => {
 
                 {/* Location */}
                 <div className="space-y-2">
-                  <Label className="flex items-center gap-2">
+                  <Label className="flex items-center gap-2 text-sm">
                     <MapPin className="h-4 w-4 text-primary" />
                     Location
                   </Label>
@@ -210,8 +214,8 @@ const PredictDashboard = () => {
                 </div>
 
                 {/* Date */}
-                <div className="space-y-2">
-                  <Label className="flex items-center gap-2">
+                <div className="space-y-2 md:col-span-2">
+                  <Label className="flex items-center gap-2 text-sm">
                     <Calendar className="h-4 w-4 text-primary" />
                     Prediction Date
                   </Label>
@@ -219,108 +223,86 @@ const PredictDashboard = () => {
                     type="date"
                     value={formData.date}
                     onChange={(e) => handleInputChange("date", e.target.value)}
-                    className="input-field"
+                    className="input-field max-w-xs"
                   />
-                </div>
-
-                {/* Model Selection */}
-                <div className="space-y-2">
-                  <Label>Deep Learning Model</Label>
-                  <Select value={selectedModel} onValueChange={setSelectedModel}>
-                    <SelectTrigger className="input-field">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {models.map(model => (
-                        <SelectItem key={model.id} value={model.id}>
-                          <div className="flex flex-col">
-                            <span className="font-medium">{model.name}</span>
-                            <span className="text-xs text-muted-foreground">{model.description}</span>
-                          </div>
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
                 </div>
               </div>
 
-              <Button 
-                onClick={handlePredict}
-                disabled={isLoading}
-                className="btn-gradient w-full mt-8 py-6 text-lg rounded-xl"
-              >
-                {isLoading ? (
-                  <>
-                    <Loader2 className="h-5 w-5 mr-2 animate-spin" />
-                    Processing...
-                  </>
-                ) : (
-                  <>
-                    <CloudRain className="h-5 w-5 mr-2" />
-                    Predict Rainfall
-                  </>
-                )}
-              </Button>
+              <div className="mt-6 pt-6 border-t border-border">
+                <Button 
+                  onClick={handlePredict}
+                  disabled={isLoading}
+                  className="btn-gradient w-full md:w-auto px-8 py-5 rounded-md"
+                >
+                  {isLoading ? (
+                    <>
+                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                      Processing...
+                    </>
+                  ) : (
+                    <>
+                      <Activity className="h-4 w-4 mr-2" />
+                      Generate Prediction
+                    </>
+                  )}
+                </Button>
+              </div>
             </div>
-          </motion.div>
+          </div>
 
-          {/* Prediction Result */}
-          <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.2 }}
-          >
-            <div className="glass-card p-8 text-center sticky top-24">
-              <h2 className="font-display text-xl font-semibold mb-6">
+          {/* Results Panel */}
+          <div className="lg:sticky lg:top-24 h-fit">
+            <div className="tech-card p-6">
+              <h2 className="text-sm font-medium uppercase tracking-wider text-muted-foreground mb-6">
                 Prediction Result
               </h2>
 
               {prediction !== null ? (
                 <motion.div
-                  initial={{ scale: 0.8, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  className="space-y-4"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="space-y-6"
                 >
-                  <div className="inline-flex items-center justify-center w-32 h-32 rounded-full bg-gradient-to-br from-primary/20 to-accent/20">
-                    <div className="text-center">
-                      <span className="text-4xl font-display font-bold text-primary">
+                  <div className="text-center py-6 bg-muted/30 rounded-lg">
+                    <p className="text-sm text-muted-foreground mb-2">Predicted Rainfall</p>
+                    <div className="flex items-baseline justify-center gap-1">
+                      <span className="text-5xl font-semibold text-primary mono">
                         {prediction}
                       </span>
-                      <span className="block text-sm text-muted-foreground">mm</span>
+                      <span className="text-xl text-muted-foreground">mm</span>
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-center gap-2 text-accent">
-                    <CheckCircle className="h-5 w-5" />
-                    <span className="font-medium">Prediction Complete</span>
-                  </div>
-
-                  <div className="pt-4 border-t border-border/50">
-                    <p className="text-sm text-muted-foreground mb-2">Model Used</p>
-                    <span className="px-3 py-1 rounded-full bg-primary/10 text-primary text-sm font-medium">
-                      {models.find(m => m.id === selectedModel)?.name}
-                    </span>
-                  </div>
-
-                  <div className="pt-4">
-                    <p className="text-sm text-muted-foreground mb-2">Rainfall Category</p>
-                    <span className={`px-3 py-1 rounded-full text-sm font-medium ${
-                      prediction < 10 ? "bg-accent/10 text-accent" :
-                      prediction < 30 ? "bg-primary/10 text-primary" :
-                      "bg-destructive/10 text-destructive"
-                    }`}>
-                      {prediction < 10 ? "Light" : prediction < 30 ? "Moderate" : "Heavy"}
-                    </span>
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between py-2 border-b border-border/50">
+                      <span className="text-sm text-muted-foreground">Model</span>
+                      <span className="font-medium">{models.find(m => m.id === selectedModel)?.name}</span>
+                    </div>
+                    <div className="flex items-center justify-between py-2 border-b border-border/50">
+                      <span className="text-sm text-muted-foreground">Category</span>
+                      <span className={`font-medium ${getRainfallCategory(prediction).color}`}>
+                        {getRainfallCategory(prediction).label}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between py-2">
+                      <span className="text-sm text-muted-foreground">Status</span>
+                      <span className="flex items-center gap-1.5 text-accent font-medium">
+                        <CheckCircle className="h-4 w-4" />
+                        Complete
+                      </span>
+                    </div>
                   </div>
                 </motion.div>
               ) : (
-                <div className="text-muted-foreground py-12">
-                  <CloudRain className="h-16 w-16 mx-auto mb-4 opacity-30" />
-                  <p>Enter parameters and click predict to see results</p>
+                <div className="text-center py-12 text-muted-foreground">
+                  <Activity className="h-12 w-12 mx-auto mb-4 opacity-30" />
+                  <p className="text-sm">
+                    Fill in the parameters and click "Generate Prediction" to see results
+                  </p>
                 </div>
               )}
             </div>
-          </motion.div>
+          </div>
         </div>
       </div>
     </Layout>

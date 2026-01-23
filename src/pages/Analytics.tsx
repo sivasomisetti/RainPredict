@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import { Layout } from "@/components/layout/Layout";
 import { LineChart, Line, AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
-import { TrendingUp, BarChart3, GitCompare } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 
 // Mock data for charts
 const timeSeriesData = [
@@ -34,117 +34,128 @@ const r2Data = [
 const Analytics = () => {
   return (
     <Layout>
-      <div className="container mx-auto px-4 lg:px-8 py-12">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="text-center mb-12"
-        >
-          <h1 className="font-display text-4xl font-bold mb-4">
-            Visualization & Analytics
-          </h1>
-          <p className="text-muted-foreground max-w-2xl mx-auto">
-            Explore predicted vs actual rainfall data and compare model performance metrics
+      <div className="container mx-auto px-4 lg:px-8 py-8">
+        {/* Header */}
+        <div className="mb-8">
+          <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
+            <span>Home</span>
+            <ChevronRight className="h-4 w-4" />
+            <span className="text-foreground">Analytics</span>
+          </div>
+          <h1 className="text-3xl font-semibold mb-2">Visualization & Analytics</h1>
+          <p className="text-muted-foreground">
+            Predicted vs actual rainfall data and model performance metrics
           </p>
-        </motion.div>
+        </div>
+
+        {/* Summary Stats */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+          {[
+            { label: "Data Points", value: "10,000+", sub: "Training samples" },
+            { label: "Time Range", value: "33 yrs", sub: "1990-2023" },
+            { label: "Best Model", value: "LSTM", sub: "R² = 0.94" },
+            { label: "Avg Accuracy", value: "94.2%", sub: "Test set" },
+          ].map((stat) => (
+            <div key={stat.label} className="tech-card p-5">
+              <p className="data-label mb-1">{stat.label}</p>
+              <p className="text-2xl font-semibold">{stat.value}</p>
+              <p className="text-xs text-muted-foreground">{stat.sub}</p>
+            </div>
+          ))}
+        </div>
 
         {/* Time Series Chart */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
-          className="chart-container mb-8"
+          className="tech-card p-6 mb-6"
         >
-          <div className="flex items-center gap-2 mb-6">
-            <TrendingUp className="h-5 w-5 text-primary" />
-            <h2 className="font-display text-xl font-semibold">
-              Predicted vs Actual Rainfall (2024)
-            </h2>
+          <div className="mb-4">
+            <h2 className="text-lg font-semibold">Predicted vs Actual Rainfall (2024)</h2>
+            <p className="text-sm text-muted-foreground">Monthly rainfall in millimeters</p>
           </div>
-          <div className="h-[400px]">
+          <div className="h-[350px]">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={timeSeriesData}>
                 <defs>
                   <linearGradient id="actualGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="hsl(205, 85%, 45%)" stopOpacity={0.3}/>
-                    <stop offset="95%" stopColor="hsl(205, 85%, 45%)" stopOpacity={0}/>
-                  </linearGradient>
-                  <linearGradient id="lstmGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="hsl(160, 60%, 45%)" stopOpacity={0.3}/>
-                    <stop offset="95%" stopColor="hsl(160, 60%, 45%)" stopOpacity={0}/>
+                    <stop offset="5%" stopColor="hsl(195, 70%, 42%)" stopOpacity={0.2}/>
+                    <stop offset="95%" stopColor="hsl(195, 70%, 42%)" stopOpacity={0}/>
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="hsl(210, 20%, 90%)" />
-                <XAxis dataKey="date" stroke="hsl(215, 15%, 50%)" />
-                <YAxis stroke="hsl(215, 15%, 50%)" />
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(220, 15%, 88%)" vertical={false} />
+                <XAxis dataKey="date" stroke="hsl(220, 10%, 45%)" fontSize={12} tickLine={false} />
+                <YAxis stroke="hsl(220, 10%, 45%)" fontSize={12} tickLine={false} axisLine={false} />
                 <Tooltip 
                   contentStyle={{ 
                     backgroundColor: "hsl(0, 0%, 100%)", 
-                    border: "1px solid hsl(210, 20%, 90%)",
-                    borderRadius: "8px"
+                    border: "1px solid hsl(220, 15%, 88%)",
+                    borderRadius: "6px",
+                    fontSize: "12px"
                   }} 
                 />
-                <Legend />
+                <Legend wrapperStyle={{ fontSize: "12px" }} />
                 <Area 
                   type="monotone" 
                   dataKey="actual" 
-                  stroke="hsl(205, 85%, 45%)" 
+                  stroke="hsl(195, 70%, 42%)" 
                   fill="url(#actualGradient)"
                   strokeWidth={2}
-                  name="Actual Rainfall"
+                  name="Actual"
                 />
                 <Line 
                   type="monotone" 
                   dataKey="lstm" 
-                  stroke="hsl(160, 60%, 45%)" 
+                  stroke="hsl(155, 55%, 42%)" 
                   strokeWidth={2}
-                  dot={{ fill: "hsl(160, 60%, 45%)" }}
-                  name="LSTM Prediction"
+                  dot={false}
+                  name="LSTM"
                 />
                 <Line 
                   type="monotone" 
                   dataKey="gru" 
-                  stroke="hsl(280, 60%, 55%)" 
+                  stroke="hsl(280, 50%, 55%)" 
                   strokeWidth={2}
-                  strokeDasharray="5 5"
-                  name="GRU Prediction"
+                  dot={false}
+                  strokeDasharray="4 4"
+                  name="GRU"
                 />
               </AreaChart>
             </ResponsiveContainer>
           </div>
         </motion.div>
 
-        <div className="grid lg:grid-cols-2 gap-8">
+        <div className="grid lg:grid-cols-2 gap-6">
           {/* Model Comparison Bar Chart */}
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
-            className="chart-container"
+            className="tech-card p-6"
           >
-            <div className="flex items-center gap-2 mb-6">
-              <GitCompare className="h-5 w-5 text-primary" />
-              <h2 className="font-display text-xl font-semibold">
-                Error Metrics Comparison
-              </h2>
+            <div className="mb-4">
+              <h2 className="text-lg font-semibold">Error Metrics</h2>
+              <p className="text-sm text-muted-foreground">Lower is better</p>
             </div>
-            <div className="h-[300px]">
+            <div className="h-[250px]">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={modelComparisonData} layout="vertical">
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(210, 20%, 90%)" />
-                  <XAxis type="number" stroke="hsl(215, 15%, 50%)" />
-                  <YAxis dataKey="metric" type="category" stroke="hsl(215, 15%, 50%)" width={60} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(220, 15%, 88%)" horizontal={false} />
+                  <XAxis type="number" stroke="hsl(220, 10%, 45%)" fontSize={12} tickLine={false} />
+                  <YAxis dataKey="metric" type="category" stroke="hsl(220, 10%, 45%)" fontSize={12} width={50} tickLine={false} axisLine={false} />
                   <Tooltip 
                     contentStyle={{ 
                       backgroundColor: "hsl(0, 0%, 100%)", 
-                      border: "1px solid hsl(210, 20%, 90%)",
-                      borderRadius: "8px"
+                      border: "1px solid hsl(220, 15%, 88%)",
+                      borderRadius: "6px",
+                      fontSize: "12px"
                     }} 
                   />
-                  <Legend />
-                  <Bar dataKey="lstm" fill="hsl(205, 85%, 45%)" name="LSTM" radius={[0, 4, 4, 0]} />
-                  <Bar dataKey="gru" fill="hsl(160, 60%, 45%)" name="GRU" radius={[0, 4, 4, 0]} />
-                  <Bar dataKey="rnn" fill="hsl(280, 60%, 55%)" name="RNN" radius={[0, 4, 4, 0]} />
+                  <Legend wrapperStyle={{ fontSize: "12px" }} />
+                  <Bar dataKey="lstm" fill="hsl(195, 70%, 42%)" name="LSTM" radius={[0, 3, 3, 0]} />
+                  <Bar dataKey="gru" fill="hsl(155, 55%, 42%)" name="GRU" radius={[0, 3, 3, 0]} />
+                  <Bar dataKey="rnn" fill="hsl(280, 50%, 55%)" name="RNN" radius={[0, 3, 3, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -152,65 +163,41 @@ const Analytics = () => {
 
           {/* R² Score Chart */}
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3 }}
-            className="chart-container"
+            className="tech-card p-6"
           >
-            <div className="flex items-center gap-2 mb-6">
-              <BarChart3 className="h-5 w-5 text-primary" />
-              <h2 className="font-display text-xl font-semibold">
-                R² Score (Coefficient of Determination)
-              </h2>
+            <div className="mb-4">
+              <h2 className="text-lg font-semibold">R² Score</h2>
+              <p className="text-sm text-muted-foreground">Coefficient of Determination (higher is better)</p>
             </div>
-            <div className="h-[300px]">
+            <div className="h-[250px]">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={r2Data}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(210, 20%, 90%)" />
-                  <XAxis dataKey="model" stroke="hsl(215, 15%, 50%)" />
-                  <YAxis stroke="hsl(215, 15%, 50%)" domain={[0, 1]} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(220, 15%, 88%)" vertical={false} />
+                  <XAxis dataKey="model" stroke="hsl(220, 10%, 45%)" fontSize={12} tickLine={false} />
+                  <YAxis stroke="hsl(220, 10%, 45%)" fontSize={12} domain={[0, 1]} tickLine={false} axisLine={false} />
                   <Tooltip 
                     contentStyle={{ 
                       backgroundColor: "hsl(0, 0%, 100%)", 
-                      border: "1px solid hsl(210, 20%, 90%)",
-                      borderRadius: "8px"
+                      border: "1px solid hsl(220, 15%, 88%)",
+                      borderRadius: "6px",
+                      fontSize: "12px"
                     }} 
-                    formatter={(value: number) => [value.toFixed(2), "R² Score"]}
+                    formatter={(value: number) => [value.toFixed(2), "R²"]}
                   />
                   <Bar 
                     dataKey="r2" 
-                    fill="hsl(205, 85%, 45%)" 
-                    radius={[4, 4, 0, 0]}
+                    fill="hsl(195, 70%, 42%)" 
+                    radius={[3, 3, 0, 0]}
                     name="R² Score"
                   />
                 </BarChart>
               </ResponsiveContainer>
             </div>
-            <p className="text-sm text-muted-foreground mt-4 text-center">
-              Higher R² indicates better model fit (1.0 = perfect prediction)
-            </p>
           </motion.div>
         </div>
-
-        {/* Summary Stats */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4 }}
-          className="grid md:grid-cols-4 gap-4 mt-8"
-        >
-          {[
-            { label: "Data Points", value: "10,000+" },
-            { label: "Training Period", value: "1990-2023" },
-            { label: "Best Model", value: "LSTM" },
-            { label: "Avg Accuracy", value: "94.2%" },
-          ].map((stat, index) => (
-            <div key={stat.label} className="glass-card p-6 text-center">
-              <p className="text-sm text-muted-foreground mb-1">{stat.label}</p>
-              <p className="font-display text-2xl font-bold text-primary">{stat.value}</p>
-            </div>
-          ))}
-        </motion.div>
       </div>
     </Layout>
   );
