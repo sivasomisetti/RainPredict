@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, Activity, Layers, TrendingUp, Users, Leaf, Shield, GraduationCap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Layout } from "@/components/layout/Layout";
-
+import heroRainfall from "@/assets/hero-rainfall.jpg";
 const models = [
   {
     id: "lstm",
@@ -40,7 +40,16 @@ const Index = () => {
     <Layout>
       {/* Hero Section - Clean, asymmetric */}
       <section className="relative min-h-[85vh] flex items-center overflow-hidden">
-        <div className="absolute inset-0 grid-pattern opacity-60" />
+        {/* Background Image */}
+        <div className="absolute inset-0">
+          <img 
+            src={heroRainfall} 
+            alt="Rainfall background" 
+            className="w-full h-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-background via-background/95 to-background/70" />
+        </div>
+        <div className="absolute inset-0 grid-pattern opacity-30" />
         
         <div className="container mx-auto px-4 lg:px-8 relative z-10">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
