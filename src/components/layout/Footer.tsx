@@ -75,10 +75,10 @@ export function Footer() {
 
         <div className="border-t border-border mt-8 pt-6 flex flex-col md:flex-row justify-between items-center gap-3">
           <p className="text-xs text-muted-foreground">
-            © 2024 RainPredict — Team 4, Final Year Engineering Project
+             Team 12, Final Year capstone Project
           </p>
           <p className="text-xs text-muted-foreground">
-            Built with React, TensorFlow/Keras
+            🌧️🌧️🌧️🌧️🌧️
           </p>
         </div>
       </div>

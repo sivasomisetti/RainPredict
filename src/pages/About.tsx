@@ -21,10 +21,10 @@ const technologies = [
 ];
 
 const teamMembers = [
-  { name: "Team Member 1", role: "ML Engineer" },
-  { name: "Team Member 2", role: "Data Analyst" },
-  { name: "Team Member 3", role: "Frontend Dev" },
-  { name: "Faculty Guide", role: "Mentor" },
+  { name: "S NAGASIVA", role: "Team lead" },
+  { name: "P INDRA KUMAR", role: "Data Analyst" },
+  { name: "GANESH KUMAR", role: "Frontend Dev" },
+  { name: "ROHIT", role: "Research" },
 ];
 
 const About = () => {
@@ -39,8 +39,8 @@ const About = () => {
             <span className="text-foreground">About</span>
           </div>
           <div className="flex items-center gap-3 mb-4">
-            <h1 className="text-3xl font-semibold">About RainPredict</h1>
-            <span className="tag tag-primary">Team 4</span>
+            <h1 className="text-3xl font-semibold">About RainPrediction</h1>
+            <span className="tag tag-primary">Team 12</span>
           </div>
           <p className="text-muted-foreground max-w-2xl">
             Deep learning-based rainfall prediction system using LSTM, GRU, and RNN models 

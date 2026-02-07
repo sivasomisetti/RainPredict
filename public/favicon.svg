@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Cloud -->
+  <path d="M52 28c0-8.837-7.163-16-16-16-6.627 0-12.328 4.024-14.762 9.764C19.539 20.644 17.329 20 15 20c-6.627 0-12 5.373-12 12s5.373 12 12 12h35c5.523 0 10-4.477 10-10 0-4.84-3.437-8.877-8-9.8V28z" fill="#0d9488"/>
+  <!-- Rain drops -->
+  <path d="M18 48l-3 8" stroke="#14b8a6" stroke-width="3" stroke-linecap="round"/>
+  <path d="M28 48l-3 8" stroke="#14b8a6" stroke-width="3" stroke-linecap="round"/>
+  <path d="M38 48l-3 8" stroke="#14b8a6" stroke-width="3" stroke-linecap="round"/>
+  <path d="M23 52l-2 6" stroke="#14b8a6" stroke-width="2" stroke-linecap="round"/>
+  <path d="M33 52l-2 6" stroke="#14b8a6" stroke-width="2" stroke-linecap="round"/>
+</svg>
